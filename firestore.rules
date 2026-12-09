@@ -1,0 +1,63 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function userDoc() { return get(/databases/$(database)/documents/users/$(request.auth.uid)); }
+    function sameTenant(tenantId) { return signedIn() && userDoc().data.tenantId == tenantId; }
+    function schoolMember(tenantId, schoolId) {
+      return sameTenant(tenantId) && schoolId in userDoc().data.schoolIds;
+    }
+    function roleIn(roles) { return signedIn() && userDoc().data.role in roles; }
+    function admin() { return roleIn(['admin']); }
+    function staff() { return roleIn(['admin', 'staff', 'teacher']); }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || admin());
+      allow write: if false;
+    }
+
+    match /tenants/{tenantId} {
+      allow read: if sameTenant(tenantId);
+      allow write: if admin() && sameTenant(tenantId);
+
+      match /schools/{schoolId} {
+        allow read: if schoolMember(tenantId, schoolId);
+        allow write: if admin() && schoolMember(tenantId, schoolId);
+
+        match /portals/{portalId} {
+          allow read: if schoolMember(tenantId, schoolId);
+          allow write: if admin() && schoolMember(tenantId, schoolId);
+        }
+
+        match /signals/{signalId} {
+          allow read: if staff() && schoolMember(tenantId, schoolId);
+          allow create: if staff() && schoolMember(tenantId, schoolId)
+            && request.resource.data.tenantId == tenantId
+            && request.resource.data.schoolId == schoolId;
+          allow update, delete: if admin() && schoolMember(tenantId, schoolId);
+        }
+
+        match /findings/{findingId} {
+          allow read: if schoolMember(tenantId, schoolId);
+          allow write: if false;
+        }
+
+        match /notifications/{notificationId} {
+          allow read: if schoolMember(tenantId, schoolId)
+            && resource.data.recipientUid == request.auth.uid;
+          allow write: if false;
+        }
+
+        match /agentRuns/{runId} {
+          allow read: if admin() && schoolMember(tenantId, schoolId);
+          allow write: if false;
+        }
+
+        match /audit/{auditId} {
+          allow read: if admin() && schoolMember(tenantId, schoolId);
+          allow write: if false;
+        }
+      }
+    }
+  }
+}

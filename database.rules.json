@@ -1,0 +1,92 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "live": {
+      "$tenantId": {
+        "$schoolId": {
+          "$uid": {
+            ".read": "auth != null && auth.uid == $uid",
+            ".write": false,
+            "$eventId": {
+              ".validate": "newData.hasChildren(['type', 'title', 'createdAt'])"
+            }
+          }
+        }
+      }
+    },
+    "presence": {
+      "$tenantId": {
+        "$schoolId": {
+          "$uid": {
+            ".read": "auth != null && auth.uid == $uid",
+            ".write": "auth != null && auth.uid == $uid",
+            ".validate": "newData.hasChildren(['state', 'updatedAt'])"
+          }
+        }
+      },
+      "tenants": {
+        "$tenantId": {
+          "schools": {
+            "$schoolId": {
+              "metadata": {
+                ".read": "auth != null && auth.token.tenantId == $tenantId && $schoolId in auth.token.schoolIds",
+                ".write": false
+              },
+              "portalData": {
+                "students": {
+                  "$studentId": {
+                    ".read": "auth != null && auth.token.tenantId == $tenantId && $schoolId in auth.token.schoolIds && (auth.token.role == 'admin' || auth.token.role == 'staff' || auth.token.role == 'teacher' || ((auth.token.role == 'parent' || auth.token.role == 'student') && auth.token.linkedStudentIds != null && $studentId in auth.token.linkedStudentIds))",
+                    ".write": false
+                  }
+                },
+                "classes": {
+                  "$classId": {
+                    ".read": "auth != null && auth.token.tenantId == $tenantId && $schoolId in auth.token.schoolIds && (auth.token.role == 'admin' || auth.token.role == 'staff' || auth.token.role == 'teacher')",
+                    ".write": false
+                  }
+                },
+                "grades": {
+                  "$studentId": {
+                    ".read": "auth != null && auth.token.tenantId == $tenantId && $schoolId in auth.token.schoolIds && (auth.token.role == 'admin' || auth.token.role == 'staff' || auth.token.role == 'teacher' || ((auth.token.role == 'parent' || auth.token.role == 'student') && auth.token.linkedStudentIds != null && $studentId in auth.token.linkedStudentIds))",
+                    ".write": false
+                  }
+                },
+                "attendance": {
+                  "$studentId": {
+                    ".read": "auth != null && auth.token.tenantId == $tenantId && $schoolId in auth.token.schoolIds && (auth.token.role == 'admin' || auth.token.role == 'staff' || auth.token.role == 'teacher' || ((auth.token.role == 'parent' || auth.token.role == 'student') && auth.token.linkedStudentIds != null && $studentId in auth.token.linkedStudentIds))",
+                    ".write": false
+                  }
+                },
+                "invoices": {
+                  "$studentId": {
+                    ".read": "auth != null && auth.token.tenantId == $tenantId && $schoolId in auth.token.schoolIds && (auth.token.role == 'admin' || auth.token.role == 'staff' || auth.token.role == 'accounts' || ((auth.token.role == 'parent' || auth.token.role == 'student') && auth.token.linkedStudentIds != null && $studentId in auth.token.linkedStudentIds))",
+                    ".write": false
+                  }
+                },
+                "assignments": {
+                  "$classId": {
+                    ".read": "auth != null && auth.token.tenantId == $tenantId && $schoolId in auth.token.schoolIds && (auth.token.role == 'admin' || auth.token.role == 'staff' || auth.token.role == 'teacher')",
+                    ".write": false
+                  }
+                },
+                "notices": {
+                  "$noticeId": {
+                    ".read": "auth != null && auth.token.tenantId == $tenantId && $schoolId in auth.token.schoolIds",
+                    ".write": false
+                  }
+                },
+                "trips": {
+                  "$tripId": {
+                    ".read": "auth != null && auth.token.tenantId == $tenantId && $schoolId in auth.token.schoolIds",
+                    ".write": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "routes": [
+    { "path": "/", "title": "Overview" },
+    { "path": "/students", "title": "Students" },
+    { "path": "/academics", "title": "Academics" },
+    { "path": "/attendance", "title": "Attendance" },
+    { "path": "/finance", "title": "Finance" },
+    { "path": "/schedule", "title": "Schedule" },
+    { "path": "/audit", "title": "Audit log" },
+    { "path": "/settings", "title": "Settings" },
+    { "path": "/agent", "title": "AI Agent" }
+  ]
+}

@@ -1,0 +1,1 @@
+ALTER TABLE `classes` ADD `teacherOpenId` varchar(64);

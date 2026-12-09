@@ -1,0 +1,11 @@
+{
+  "name": "schoolops-portal-sdk",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": { "build": "tsc" },
+  "dependencies": { "firebase": "^12.4.0" },
+  "devDependencies": { "typescript": "^5.9.3" }
+}
